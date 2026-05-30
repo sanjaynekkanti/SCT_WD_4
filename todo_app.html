@@ -1,0 +1,307 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{display:flex;height:620px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+.sidebar{width:220px;border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;background:var(--color-background-secondary);flex-shrink:0}
+.sidebar-header{padding:20px 16px 12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.sidebar-header h1{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.sidebar-header p{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.lists-label{font-size:11px;font-weight:500;color:var(--color-text-tertiary);padding:12px 16px 6px;letter-spacing:.05em;text-transform:uppercase}
+.list-item{display:flex;align-items:center;gap:8px;padding:8px 16px;cursor:pointer;border-radius:0;transition:background .15s;font-size:14px;color:var(--color-text-secondary);position:relative}
+.list-item:hover{background:var(--color-background-primary)}
+.list-item.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500}
+.list-item .list-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.list-item .list-count{margin-left:auto;font-size:11px;color:var(--color-text-tertiary);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:1px 6px}
+.list-item.active .list-count{background:var(--color-background-tertiary)}
+.add-list-btn{margin:8px 12px;padding:8px 12px;border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;color:var(--color-text-tertiary);cursor:pointer;background:transparent;width:calc(100% - 24px);text-align:left;display:flex;align-items:center;gap:6px;transition:all .15s}
+.add-list-btn:hover{color:var(--color-text-secondary);border-color:var(--color-border-primary);background:var(--color-background-primary)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.main-header{padding:20px 20px 0;border-bottom:0.5px solid var(--color-border-tertiary);flex-shrink:0}
+.main-header-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.list-color-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.main-title{font-size:18px;font-weight:500;color:var(--color-text-primary);flex:1}
+.header-actions{display:flex;gap:6px}
+.icon-btn{background:transparent;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 8px;cursor:pointer;color:var(--color-text-secondary);font-size:14px;display:flex;align-items:center;gap:4px;transition:all .15s;font-size:13px}
+.icon-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.filter-tabs{display:flex;gap:0}
+.filter-tab{padding:6px 14px;font-size:13px;cursor:pointer;color:var(--color-text-tertiary);border-bottom:2px solid transparent;transition:all .15s;background:transparent;border-top:none;border-left:none;border-right:none}
+.filter-tab.active{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.filter-tab:hover:not(.active){color:var(--color-text-secondary)}
+.tasks-area{flex:1;overflow-y:auto;padding:12px 20px}
+.add-task-bar{padding:12px 20px;border-top:0.5px solid var(--color-border-tertiary);display:flex;gap:8px;flex-shrink:0;background:var(--color-background-primary)}
+.add-task-bar input{flex:1;padding:8px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:14px;background:var(--color-background-secondary);color:var(--color-text-primary)}
+.add-task-bar input:focus{outline:none;border-color:var(--color-border-primary);background:var(--color-background-primary)}
+.add-btn{padding:8px 14px;border-radius:var(--border-radius-md);border:none;background:var(--color-text-primary);color:var(--color-background-primary);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+.add-btn:hover{opacity:.85}
+.task-card{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin-bottom:6px;background:var(--color-background-primary);transition:all .15s;position:relative;cursor:default}
+.task-card:hover{border-color:var(--color-border-secondary)}
+.task-card.completed{opacity:.55}
+.task-check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--color-border-secondary);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px}
+.task-check.done{background:var(--color-text-primary);border-color:var(--color-text-primary)}
+.task-check.done::after{content:'✓';color:var(--color-background-primary);font-size:10px;font-weight:700}
+.task-check:hover:not(.done){border-color:var(--color-text-secondary);background:var(--color-background-secondary)}
+.task-body{flex:1;min-width:0}
+.task-title{font-size:14px;color:var(--color-text-primary);line-height:1.4;word-break:break-word}
+.task-card.completed .task-title{text-decoration:line-through;color:var(--color-text-tertiary)}
+.task-meta{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.task-date{font-size:11px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:3px}
+.task-date.overdue{color:#E24B4A}
+.task-list-badge{font-size:11px;padding:1px 7px;border-radius:10px;font-weight:500}
+.task-actions{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.task-card:hover .task-actions{opacity:1}
+.task-act-btn{background:transparent;border:none;padding:4px;cursor:pointer;color:var(--color-text-tertiary);border-radius:4px;transition:all .15s;font-size:14px;display:flex}
+.task-act-btn:hover{color:var(--color-text-primary);background:var(--color-background-secondary)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--color-text-tertiary)}
+.empty-state i{font-size:32px;margin-bottom:8px;display:block}
+.empty-state p{font-size:14px}
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;z-index:100;border-radius:var(--border-radius-lg)}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:20px;width:340px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.modal h3{font-size:15px;font-weight:500;margin-bottom:16px;color:var(--color-text-primary)}
+.form-group{margin-bottom:12px}
+.form-group label{font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:4px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary);font-family:var(--font-sans)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--color-border-primary);background:var(--color-background-primary)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.btn-cancel{background:transparent;border:0.5px solid var(--color-border-secondary);padding:7px 14px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.btn-cancel:hover{background:var(--color-background-secondary)}
+.btn-save{background:var(--color-text-primary);color:var(--color-background-primary);border:none;padding:7px 14px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.btn-save:hover{opacity:.85}
+.color-picker{display:flex;gap:6px}
+.color-swatch{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0}
+.color-swatch.selected{border-color:var(--color-text-primary);transform:scale(1.1)}
+.stats-row{display:flex;gap:8px;padding:12px 20px 0}
+.stat-pill{font-size:11px;padding:3px 10px;border-radius:10px;background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+</style>
+
+<div class="app" id="app" style="position:relative">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h1>My tasks</h1>
+      <p id="today-date" style="font-size:12px;color:var(--color-text-tertiary)"></p>
+    </div>
+    <div class="lists-label">Lists</div>
+    <div id="lists-container"></div>
+    <button class="add-list-btn" onclick="openNewList()"><i class="ti ti-plus" aria-hidden="true"></i> New list</button>
+  </div>
+  <div class="main">
+    <div class="main-header">
+      <div class="main-header-top">
+        <div class="list-color-dot" id="active-list-dot"></div>
+        <span class="main-title" id="active-list-name">All tasks</span>
+        <div class="header-actions">
+          <button class="icon-btn" onclick="sortTasks()"><i class="ti ti-arrows-sort" aria-hidden="true"></i> Sort</button>
+        </div>
+      </div>
+      <div class="stats-row" id="stats-row"></div>
+      <div style="height:10px"></div>
+      <div style="display:flex;gap:0">
+        <button class="filter-tab active" id="tab-all" onclick="setFilter('all')">All</button>
+        <button class="filter-tab" id="tab-active" onclick="setFilter('active')">Active</button>
+        <button class="filter-tab" id="tab-done" onclick="setFilter('done')">Completed</button>
+      </div>
+    </div>
+    <div class="tasks-area" id="tasks-area"></div>
+    <div class="add-task-bar">
+      <input type="text" id="new-task-input" placeholder="Add a task…" onkeydown="if(event.key==='Enter')addTask()">
+      <button class="add-btn" onclick="addTask()">+ Add</button>
+    </div>
+  </div>
+  <div id="modal-container"></div>
+</div>
+
+<script>
+const COLORS = ['#378ADD','#1D9E75','#E24B4A','#EF9F27','#D4537E','#534AB7','#5DCAA5','#888780'];
+const COLOR_NAMES = ['blue','teal','red','amber','pink','purple','mint','gray'];
+
+let lists = [
+  {id:'l1',name:'Personal',color:'#378ADD'},
+  {id:'l2',name:'Work',color:'#1D9E75'},
+  {id:'l3',name:'Shopping',color:'#E24B4A'}
+];
+
+let tasks = [
+  {id:'t1',title:'Review project proposal',listId:'l2',done:false,date:'2026-06-02T10:00'},
+  {id:'t2',title:'Buy groceries',listId:'l3',done:false,date:'2026-05-31T09:00'},
+  {id:'t3',title:'Call dentist for appointment',listId:'l1',done:false,date:null},
+  {id:'t4',title:'Submit expense report',listId:'l2',done:true,date:'2026-05-28T17:00'},
+  {id:'t5',title:'Read new book chapter',listId:'l1',done:false,date:'2026-06-05T20:00'},
+];
+
+let activeList = 'all';
+let activeFilter = 'all';
+let sortAsc = true;
+
+function setTodayDate(){
+  const d = new Date();
+  document.getElementById('today-date').textContent = d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+}
+
+function renderLists(){
+  const c = document.getElementById('lists-container');
+  const allCount = tasks.filter(t=>!t.done).length;
+  let html = `<div class="list-item ${activeList==='all'?'active':''}" onclick="setList('all')">
+    <span class="list-dot" style="background:#888780"></span>
+    <span>All tasks</span>
+    <span class="list-count">${allCount}</span>
+  </div>`;
+  lists.forEach(l=>{
+    const cnt = tasks.filter(t=>t.listId===l.id&&!t.done).length;
+    html+=`<div class="list-item ${activeList===l.id?'active':''}" onclick="setList('${l.id}')">
+      <span class="list-dot" style="background:${l.color}"></span>
+      <span style="flex:1">${esc(l.name)}</span>
+      <span class="list-count">${cnt}</span>
+    </div>`;
+  });
+  c.innerHTML=html;
+}
+
+function renderTasks(){
+  const list = lists.find(l=>l.id===activeList);
+  document.getElementById('active-list-name').textContent = list ? list.name : 'All tasks';
+  const dot = document.getElementById('active-list-dot');
+  dot.style.background = list ? list.color : '#888780';
+
+  let filtered = activeList==='all' ? [...tasks] : tasks.filter(t=>t.listId===activeList);
+  if(activeFilter==='active') filtered=filtered.filter(t=>!t.done);
+  if(activeFilter==='done') filtered=filtered.filter(t=>t.done);
+
+  if(sortAsc) filtered.sort((a,b)=>{
+    if(!a.date&&!b.date)return 0;
+    if(!a.date)return 1;
+    if(!b.date)return-1;
+    return new Date(a.date)-new Date(b.date);
+  });
+
+  const allFiltered = activeList==='all' ? [...tasks] : tasks.filter(t=>t.listId===activeList);
+  const total=allFiltered.length, done=allFiltered.filter(t=>t.done).length;
+  const statsRow = document.getElementById('stats-row');
+  statsRow.innerHTML=`<span class="stat-pill">${total} total</span><span class="stat-pill">${done} done</span><span class="stat-pill">${total-done} remaining</span>`;
+
+  const area = document.getElementById('tasks-area');
+  if(!filtered.length){
+    area.innerHTML=`<div class="empty-state"><i class="ti ti-check-circle" aria-hidden="true"></i><p>${activeFilter==='done'?'No completed tasks yet':'No tasks here. Add one below!'}</p></div>`;
+    return;
+  }
+
+  area.innerHTML = filtered.map(t=>{
+    const tList = lists.find(l=>l.id===t.listId);
+    let dateBadge='';
+    if(t.date){
+      const dt=new Date(t.date);
+      const now=new Date();
+      const overdue=!t.done&&dt<now;
+      const str=dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})+(dt.getHours()||dt.getMinutes()?' · '+dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'');
+      dateBadge=`<span class="task-date${overdue?' overdue':''}"><i class="ti ti-calendar" aria-hidden="true" style="font-size:11px"></i>${str}${overdue?' · overdue':''}</span>`;
+    }
+    const listBadge = activeList==='all'&&tList ? `<span class="task-list-badge" style="background:${tList.color}22;color:${tList.color}">${esc(tList.name)}</span>` : '';
+    return `<div class="task-card${t.done?' completed':''}">
+      <div class="task-check${t.done?' done':''}" onclick="toggleTask('${t.id}')" title="${t.done?'Mark active':'Mark done'}"></div>
+      <div class="task-body">
+        <div class="task-title">${esc(t.title)}</div>
+        <div class="task-meta">${dateBadge}${listBadge}</div>
+      </div>
+      <div class="task-actions">
+        <button class="task-act-btn" title="Edit" onclick="editTask('${t.id}')"><i class="ti ti-edit" aria-hidden="true"></i></button>
+        <button class="task-act-btn" title="Delete" onclick="deleteTask('${t.id}')"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function render(){renderLists();renderTasks();}
+
+function setList(id){activeList=id;activeFilter='all';document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-all').classList.add('active');render();}
+function setFilter(f){activeFilter=f;['all','active','done'].forEach(x=>document.getElementById('tab-'+x).classList[x===f?'add':'remove']('active'));renderTasks();}
+function sortTasks(){sortAsc=!sortAsc;renderTasks();}
+
+function toggleTask(id){
+  const t=tasks.find(x=>x.id===id);
+  if(t)t.done=!t.done;
+  render();
+}
+function deleteTask(id){
+  if(confirm('Delete this task?')){tasks=tasks.filter(x=>x.id!==id);render();}
+}
+function addTask(){
+  const inp=document.getElementById('new-task-input');
+  const title=inp.value.trim();
+  if(!title)return;
+  const lid = activeList==='all' ? (lists[0]?.id||null) : activeList;
+  tasks.push({id:'t'+Date.now(),title,listId:lid,done:false,date:null});
+  inp.value='';
+  render();
+}
+
+function editTask(id){
+  const t=tasks.find(x=>x.id===id);
+  if(!t)return;
+  const listOpts=lists.map(l=>`<option value="${l.id}"${t.listId===l.id?' selected':''}>${esc(l.name)}</option>`).join('');
+  const dateVal=t.date?t.date.slice(0,16):'';
+  showModal(`
+    <h3>Edit task</h3>
+    <div class="form-group"><label>Task title</label><input type="text" id="e-title" value="${esc(t.title)}"></div>
+    <div class="form-group"><label>List</label><select id="e-list">${listOpts}</select></div>
+    <div class="form-group"><label>Date & time</label><input type="datetime-local" id="e-date" value="${dateVal}"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveEdit('${id}')">Save</button>
+    </div>
+  `);
+  setTimeout(()=>document.getElementById('e-title').focus(),50);
+}
+
+function saveEdit(id){
+  const t=tasks.find(x=>x.id===id);
+  if(!t)return;
+  const title=document.getElementById('e-title').value.trim();
+  if(!title)return;
+  t.title=title;
+  t.listId=document.getElementById('e-list').value;
+  t.date=document.getElementById('e-date').value||null;
+  closeModal();render();
+}
+
+function openNewList(){
+  showModal(`
+    <h3>New list</h3>
+    <div class="form-group"><label>List name</label><input type="text" id="nl-name" placeholder="e.g. Fitness, Ideas…"></div>
+    <div class="form-group"><label>Color</label>
+      <div class="color-picker" id="color-picker">
+        ${COLORS.map((c,i)=>`<div class="color-swatch${i===0?' selected':''}" style="background:${c}" data-color="${c}" onclick="selectColor(this)" title="${COLOR_NAMES[i]}"></div>`).join('')}
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveNewList()">Create</button>
+    </div>
+  `);
+  setTimeout(()=>document.getElementById('nl-name').focus(),50);
+}
+
+function selectColor(el){
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function saveNewList(){
+  const name=document.getElementById('nl-name').value.trim();
+  if(!name)return;
+  const selColor=document.querySelector('.color-swatch.selected');
+  const color=selColor?selColor.dataset.color:COLORS[0];
+  lists.push({id:'l'+Date.now(),name,color});
+  closeModal();
+  setList(lists[lists.length-1].id);
+}
+
+function showModal(html){
+  const mc=document.getElementById('modal-container');
+  mc.innerHTML=`<div class="modal-overlay" onclick="closeModal(event)"><div class="modal" onclick="event.stopPropagation()">${html}</div></div>`;
+}
+function closeModal(){document.getElementById('modal-container').innerHTML='';}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+setTodayDate();
+render();
+</script>
